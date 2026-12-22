@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xvn Studio — code editor by Blxkhearted Xvn</title>
+<meta name="description" content="Write and run Xvn, Python, JavaScript and HTML in your browser. Phone-friendly code editor with lessons.">
+<meta name="theme-color" content="#0d0d0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="menuBtn" aria-label="Examples and lessons">☰</button>
+  <div class="brand"><span class="logo">X</span> Xvn Studio</div>
+  <select id="langPicker" aria-label="Language"></select>
+  <button id="runBtn" class="run">▶ Run</button>
+</header>
+<div id="tabsBar">
+  <div id="tabs"></div>
+  <button id="newTab" title="New file">+</button>
+</div>
+<main>
+  <aside id="drawer">
+    <h3>Examples</h3><div id="examples"></div>
+    <h3>Lessons — Xvn from basics</h3><div id="lessons"></div>
+    <div id="lessonBody"></div>
+    <h3>File</h3>
+    <button class="side" id="downloadBtn">⬇ Download file</button>
+    <button class="side" id="openBtn">⬆ Open file</button>
+    <input type="file" id="fileInput" hidden>
+    <button class="side" id="copyBtn">⧉ Copy code</button>
+    <p class="note" id="runNote"></p>
+    <p class="note">Xvn runs a browser subset (no net/file/pentest stdlib). PHP &amp; C: highlighting only. By Blxkhearted Xvn.</p>
+  </aside>
+  <section id="editorWrap">
+    <div id="gutter">1</div>
+    <div id="codeArea">
+      <pre id="highlight" aria-hidden="true"><code></code></pre>
+      <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor"></textarea>
+    </div>
+  </section>
+</main>
+<section id="bottom">
+  <div id="bottomBar">
+    <button id="consoleTab" class="btab active">Console</button>
+    <button id="previewTab" class="btab">Preview</button>
+    <span id="status"></span>
+    <button id="clearBtn">Clear</button>
+  </div>
+  <pre id="console"></pre>
+  <iframe id="preview" title="Preview" sandbox="allow-scripts allow-modals"></iframe>
+</section>
+<script src="xvn.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="features.js"></script>
+<script src="features2.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+window.STUDIO_DATA = {
+languages: {
+  xvn:{label:"Xvn",ext:"xvn",run:"Runs in browser (Xvn subset interpreter)"},
+  python:{label:"Python",ext:"py",run:"Runs via Pyodide (loads ~10MB first run, needs internet)"},
+  javascript:{label:"JavaScript",ext:"js",run:"Runs natively in browser"},
+  html:{label:"HTML",ext:"html",run:"Live preview"},
+  css:{label:"CSS",ext:"css",run:"Preview with sample page"},
+  php:{label:"PHP",ext:"php",run:"Syntax highlighting only — no PHP runtime in browser"},
+  markdown:{label:"Markdown",ext:"md",run:"Live preview"},
+  typescript:{label:"TypeScript",ext:"ts",run:"Syntax only (strip types to run as JavaScript)"},
+  java:{label:"Java",ext:"java",run:"Syntax highlighting only"},
+  cpp:{label:"C++",ext:"cpp",run:"Syntax highlighting only"},
+  go:{label:"Go",ext:"go",run:"Syntax highlighting only"},
+  rust:{label:"Rust",ext:"rs",run:"Syntax highlighting only"},
+  ruby:{label:"Ruby",ext:"rb",run:"Syntax highlighting only"},
+  swift:{label:"Swift",ext:"swift",run:"Syntax highlighting only"},
+  kotlin:{label:"Kotlin",ext:"kt",run:"Syntax highlighting only"},
+  sql:{label:"SQL",ext:"sql",run:"Syntax highlighting only"},
+  bash:{label:"Bash",ext:"sh",run:"Use Terminal panel for shell commands"},
+  json:{label:"JSON",ext:"json",run:"Validate + pretty-print on Run"},
+  xml:{label:"XML",ext:"xml",run:"Syntax highlighting only"},
+  yaml:{label:"YAML",ext:"yaml",run:"Syntax highlighting only"},
+  c:{label:"C",ext:"c",run:"Syntax highlighting only — no C compiler in browser"}
+},
+examples: [
+ {lang:"xvn",name:"hello.xvn",code:'// Hello from Xvn\nlet name = "Blxkhearted Xvn";\nprint("Witness is the voice — hello, {name}!");\nfor i in range(1, 4) { print("count {i}"); }\n'},
+ {lang:"xvn",name:"fib.xvn",code:'fn fib(n) {\n  if (n < 2) { return n; }\n  return fib(n - 1) + fib(n - 2);\n}\nfor i in range(10) { print(fib(i)); }\n'},
+ {lang:"xvn",name:"classes.xvn",code:'class Animal {\n  init(name) { this.name = name; }\n  speak() { return this.name + " makes a sound"; }\n}\nclass Dog extends Animal {\n  speak() { return super.speak() + " — woof"; }\n}\nlet rex = Dog("Rex");\nprint(rex.speak());\n'},
+ {lang:"xvn",name:"fizzbuzz.xvn",code:'for i in range(1, 16) {\n  let out = i % 15 == 0 ? "FizzBuzz" : i % 3 == 0 ? "Fizz" : i % 5 == 0 ? "Buzz" : str(i);\n  print(out);\n}\n'},
+ {lang:"xvn",name:"sev-rr.xvn",code:'// SEV risk:reward — 1:8 minimum rule\nfn check(entry, sl, tp) {\n  let risk = entry - sl;\n  let rr = (tp - entry) / risk;\n  print("RR 1:{rr}");\n  if (rr >= 8) { print("TAKE — meets 1:8"); } else { print("SKIP — below 1:8"); }\n}\ncheck(100, 99, 112);\ncheck(100, 99, 105);\n'},
+ {lang:"python",name:"hello.py",code:'name = "Blxkhearted Xvn"\nprint(f"Hello, {name}!")\nfor i in range(1, 4):\n    print("count", i)\n'},
+ {lang:"python",name:"fib.py",code:'def fib(n):\n    return n if n < 2 else fib(n-1) + fib(n-2)\n\nprint([fib(i) for i in range(10)])\n'},
+ {lang:"javascript",name:"hello.js",code:'const name = "Blxkhearted Xvn";\nconsole.log(`Hello, ${name}!`);\nfor (let i = 1; i < 4; i++) console.log("count", i);\n'},
+ {lang:"javascript",name:"fib.js",code:'const fib = n => n < 2 ? n : fib(n-1) + fib(n-2);\nconsole.log(Array.from({length:10}, (_,i)=>fib(i)).join(", "));\n'},
+ {lang:"html",name:"page.html",code:'<!DOCTYPE html>\n<html>\n<head><title>My Page</title>\n<style>body{font-family:sans-serif;background:#111;color:#f5c518;text-align:center;padding:40px}</style>\n</head>\n<body>\n<h1>Witness is the voice</h1>\n<p>Built in Xvn Studio.</p>\n<button onclick="alert(\'Hello!\')">Tap me</button>\n</body>\n</html>\n'},
+ {lang:"css",name:"style.css",code:'body { font-family: sans-serif; background: #111; color: #eee; text-align: center; padding: 40px; }\nh1 { color: #f5c518; letter-spacing: 2px; }\nbutton { background: #f5c518; border: 0; padding: 12px 24px; border-radius: 8px; font-weight: bold; }\n'},
+ {lang:"php",name:"hello.php",code:'<?php\n$name = "Blxkhearted Xvn";\necho "Hello, $name!\\n";\nfor ($i = 1; $i < 4; $i++) {\n    echo "count $i\\n";\n}\n'},
+ {lang:"c",name:"hello.c",code:'#include <stdio.h>\n\nint main(void) {\n    printf("Hello, Blxkhearted Xvn!\\n");\n    for (int i = 1; i < 4; i++) {\n        printf("count %d\\n", i);\n    }\n    return 0;\n}\n'}
+],
+lessons: [
+ {title:"Lesson 0 — What is code?",body:"Code is instructions the computer follows exactly, top to bottom.\n\nprint(\"Hello\");\n\nprint shows on screen. \"Hello\" is text. ; ends the instruction.\n\nTry it: change Hello to your name and press Run."},
+ {title:"Lesson 1 — Boxes (variables)",body:"let age = 24;\n\nlet creates a box, age is its name, = puts 24 inside.\n\nprint(age);   shows 24 (box contents)\nprint(\"age\"); shows age (literal text)\n\nExercise: store your name and age, print both."},
+ {title:"Lesson 2 — Maths",body:"print(2 + 3);      5\nprint(10 - 4);     6\nprint(3 * 4);      12\nprint(10 / 4);     2.5\nprint(10 % 3);     1  (remainder)\n\nBoxes work too: print(age + 1);"},
+ {title:"Lesson 3 — Decisions",body:"let rr = 12;\nif (rr >= 8) {\n  print(\"take it\");\n} elif (rr >= 5) {\n  print(\"watch\");\n} else {\n  print(\"skip\");\n}\n\n>= means at least. elif = else if."},
+ {title:"Lesson 4 — Loops",body:"for i in range(3) { print(i); }\n// 0 1 2\n\nlet n = 0;\nwhile (n < 3) { print(n); n += 1; }\n\nLoops repeat work so you don't copy-paste."},
+ {title:"Lesson 5 — Functions",body:"fn greet(name) {\n  return \"Yo, {name}\";\n}\nprint(greet(\"Xvn\"));\n\nfn makes a reusable instruction. return sends a value back."},
+ {title:"Lesson 6 — Lists & maps",body:"let pairs = [\"XAUUSD\", \"GER40\"];\nprint(pairs[0]);\npairs.push(\"NZDUSD\");\n\nlet trade = {pair: \"XAUUSD\", rr: 12};\nprint(trade.pair);\nprint(\"RR 1:{trade.rr}\");"},
+ {title:"Lesson 7 — Classes",body:"class Trader {\n  init(name) { this.name = name; }\n  greet() { return \"Yo, {this.name}\"; }\n}\nlet t = Trader(\"Xvn\");\nprint(t.greet());\n\nA class is a blueprint; Trader(\"Xvn\") builds one."},
+ {title:"Beyond — owner path",body:"Next: closures, match, pipe |>, try/catch, modules (import math), then internals — lexer, parser, bytecode VM, self-hosting. Full course: Xvn Language Mastery PDF + docs/CURRICULUM.md in github.com/xanforge/xvn-lang."}
+]
+};

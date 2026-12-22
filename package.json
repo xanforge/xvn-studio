@@ -1,0 +1,1 @@
+{"name":"xvn-studio","version":"1.0.0","description":"Code editor for Xvn, Python, JavaScript, HTML and more — by Blxkhearted Xvn","license":"MIT","scripts":{"test":"node tests/test.mjs","start":"npx serve ."}}
