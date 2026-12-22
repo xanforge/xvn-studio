@@ -193,6 +193,7 @@ async function run(){
       const r=window.Xvn.runXvn(tab.code,{onPrint:s=>printLine(s),onInput:p=>window.prompt(p||"")??""});
       if(!r.ok)printLine("Error: "+r.error,"err");
     }else if(tab.lang==="javascript"){await runJS(tab.code);}
+    else if(tab.lang==="typescript"&&window.StudioPlus){await runJS(window.StudioPlus.transpileTS(tab.code));}
     else if(tab.lang==="python"){await runPython(tab.code);}
     else if(tab.lang==="html"){$("preview").srcdoc=tab.code;showPane("preview");printLine("Preview updated ✓","sys");}
     else if(tab.lang==="css"){

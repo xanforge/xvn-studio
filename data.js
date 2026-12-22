@@ -7,7 +7,7 @@ languages: {
   css:{label:"CSS",ext:"css",run:"Preview with sample page"},
   php:{label:"PHP",ext:"php",run:"Syntax highlighting only — no PHP runtime in browser"},
   markdown:{label:"Markdown",ext:"md",run:"Live preview"},
-  typescript:{label:"TypeScript",ext:"ts",run:"Syntax only (strip types to run as JavaScript)"},
+  typescript:{label:"TypeScript",ext:"ts",run:"Runs via transpile-lite (types stripped to JavaScript)"},
   java:{label:"Java",ext:"java",run:"Syntax highlighting only"},
   cpp:{label:"C++",ext:"cpp",run:"Syntax highlighting only"},
   go:{label:"Go",ext:"go",run:"Syntax highlighting only"},
@@ -34,6 +34,7 @@ examples: [
  {lang:"javascript",name:"fib.js",code:'const fib = n => n < 2 ? n : fib(n-1) + fib(n-2);\nconsole.log(Array.from({length:10}, (_,i)=>fib(i)).join(", "));\n'},
  {lang:"html",name:"page.html",code:'<!DOCTYPE html>\n<html>\n<head><title>My Page</title>\n<style>body{font-family:sans-serif;background:#111;color:#f5c518;text-align:center;padding:40px}</style>\n</head>\n<body>\n<h1>Witness is the voice</h1>\n<p>Built in Xvn Studio.</p>\n<button onclick="alert(\'Hello!\')">Tap me</button>\n</body>\n</html>\n'},
  {lang:"css",name:"style.css",code:'body { font-family: sans-serif; background: #111; color: #eee; text-align: center; padding: 40px; }\nh1 { color: #f5c518; letter-spacing: 2px; }\nbutton { background: #f5c518; border: 0; padding: 12px 24px; border-radius: 8px; font-weight: bold; }\n'},
+ {lang:"typescript",name:"hello.ts",code:'interface User { name: string; age: number }\nconst u: User = { name: "Blxkhearted Xvn", age: 24 };\nfunction greet(name: string): string { return "Yo, " + name; }\nconsole.log(greet(u.name), u.age);\n'},
  {lang:"php",name:"hello.php",code:'<?php\n$name = "Blxkhearted Xvn";\necho "Hello, $name!\\n";\nfor ($i = 1; $i < 4; $i++) {\n    echo "count $i\\n";\n}\n'},
  {lang:"c",name:"hello.c",code:'#include <stdio.h>\n\nint main(void) {\n    printf("Hello, Blxkhearted Xvn!\\n");\n    for (int i = 1; i < 4; i++) {\n        printf("count %d\\n", i);\n    }\n    return 0;\n}\n'}
 ],
