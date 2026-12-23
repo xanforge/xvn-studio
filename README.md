@@ -20,7 +20,7 @@ Code editor in the browser, by Blxkhearted Xvn. Acode-inspired, phone-friendly, 
 
 - File tabs (rename double-tap, close, new), autosave to localStorage, download/open/copy files
 - Syntax highlighting, line numbers, dark themes (Gold, Midnight, Forest, Light)
-- **✦ Format** button in the always-visible phone action bar (also header/menu, `Shift+Alt+F`): auto-indents Xvn / JS-style code and pretty-prints JSON, offline; Enter auto-indents and a typed `}` dedents
+- **Auto-format**: code formats itself after a short typing pause and on **▶ Run** — no button needed (cursor stays put; it never reformats inside strings/comments or after undo). The **✦ Format** button in the phone action bar (also header/menu, `Shift+Alt+F`) formats on demand. Xvn / JS-style code and JSON, offline; Enter auto-indents and a typed `}` dedents
 - Examples library per language; Xvn lessons panel (Lesson 0 → owner path)
 - Command palette `Ctrl+Shift+P`, file search `Ctrl+P`
 - Autocomplete + snippets (`Ctrl+Space`, as-you-type), Emmet-lite for HTML (`div.box>ul>li*3` + Tab)

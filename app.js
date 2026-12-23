@@ -66,7 +66,18 @@ function syncScroll(){
   hl.parentElement.style.transform=`translate(${-editor.scrollLeft}px,${-editor.scrollTop}px)`;
   gutter.style.transform=`translateY(${-editor.scrollTop}px)`;
 }
-editor.addEventListener("input",()=>{activeTab().code=editor.value;save();renderEditor();});
+let applyingFormat=false,composing=false,autoFormatTimer=null;
+editor.addEventListener("input",e=>{
+  activeTab().code=editor.value;save();renderEditor();
+  // Auto-format after a short typing pause — never on undo/redo (that
+  // would instantly re-apply a format the user just undid), never while
+  // an IME composition is in progress, and never for our own edit.
+  if(applyingFormat||composing)return;
+  if(e&&/^history(Undo|Redo)$/.test(e.inputType||""))return;
+  scheduleAutoFormat();
+});
+editor.addEventListener("compositionstart",()=>{composing=true;clearTimeout(autoFormatTimer);});
+editor.addEventListener("compositionend",()=>{composing=false;scheduleAutoFormat();});
 editor.addEventListener("scroll",syncScroll);
 editor.addEventListener("keydown",e=>{
   if(e.key==="Tab"){e.preventDefault();insertText("  ");}
@@ -105,7 +116,57 @@ function insertText(s){const a=editor.selectionStart,b=editor.selectionEnd;
   editor.selectionStart=editor.selectionEnd=a+s.length;
   editor.dispatchEvent(new Event("input"));}
 
-/* ---------- format (✦ Format button) ---------- */
+/* ---------- format: automatic, button optional ----------
+   Code formats itself after a short typing pause and again on ▶ Run.
+   The ✦ Format button / Shift+Alt+F remain for formatting on demand. */
+function applyFormatted(formatted,cursor,keepFocus){
+  const tab=activeTab();
+  const scrollTop=editor.scrollTop,scrollLeft=editor.scrollLeft;
+  applyingFormat=true;
+  try{
+    let applied=false;
+    if(keepFocus&&document.activeElement===editor){
+      // Replace via insertText so the browser keeps an undo step for
+      // the format instead of wiping the textarea undo stack.
+      editor.selectionStart=0;editor.selectionEnd=editor.value.length;
+      try{applied=document.execCommand("insertText",false,formatted);}catch(e){applied=false;}
+      if(!applied||editor.value!==formatted){editor.value=formatted;}
+    }else editor.value=formatted;
+    tab.code=formatted;save();renderEditor();
+    editor.selectionStart=editor.selectionEnd=Math.min(cursor,formatted.length);
+    editor.scrollTop=scrollTop;editor.scrollLeft=scrollLeft;syncScroll();
+  }finally{applyingFormat=false;}
+}
+function scheduleAutoFormat(){
+  clearTimeout(autoFormatTimer);
+  const tabId=state.active;
+  autoFormatTimer=setTimeout(()=>{if(state.active===tabId)autoFormatNow();},600);
+}
+function autoFormatNow(){
+  if(!window.StudioFormat||composing)return false;
+  const tab=activeTab();
+  if(editor.value!==tab.code)return false;
+  const result=window.StudioFormat.autoFormat(
+    tab.code,tab.lang,editor.selectionStart,editor.selectionEnd);
+  if(!result)return false;
+  applyFormatted(result.code,result.cursor,true);
+  status("Auto-formatted ✓");
+  return true;
+}
+/* Silent format before running: no focus steal (tapping Run must not
+   pop the keyboard back up), and a format problem never blocks the run. */
+function formatBeforeRun(){
+  if(!window.StudioFormat)return;
+  clearTimeout(autoFormatTimer);
+  const tab=activeTab();
+  let formatted;
+  try{formatted=window.StudioFormat.formatCode(tab.code,tab.lang);}
+  catch(e){return;}
+  if(!formatted||formatted===tab.code)return;
+  if(formatted.replace(/\s+/g,"")!==tab.code.replace(/\s+/g,""))return;
+  const cursor=window.StudioFormat.mapCursor(tab.code,formatted,editor.selectionStart);
+  applyFormatted(formatted,cursor,false);
+}
 function formatCurrent(){
   const tab=activeTab();
   if(!window.StudioFormat){status("Formatter unavailable");return;}
@@ -118,11 +179,9 @@ function formatCurrent(){
     return;
   }
   if(formatted===tab.code){status("Already formatted ✓");return;}
-  const cursor=editor.selectionStart;
-  const ratio=tab.code.length?cursor/tab.code.length:0;
-  tab.code=formatted;save();renderEditor();
+  const cursor=window.StudioFormat.mapCursor(tab.code,formatted,editor.selectionStart);
   editor.focus();
-  editor.selectionStart=editor.selectionEnd=Math.min(formatted.length,Math.round(formatted.length*ratio));
+  applyFormatted(formatted,cursor,true);
   status("Formatted ✓");
 }
 for(const id of ["formatBtn","formatBtnBar","formatBtnSide"]){
@@ -236,6 +295,7 @@ function runJS(code){
   return fn(fake,p=>window.prompt(p||"")??"");
 }
 async function run(){
+  formatBeforeRun();
   const tab=activeTab();save();
   printLine(`— ▶ ${tab.name} (${LANGS[tab.lang].label}) —`,"sys");
   status("Running…");
@@ -264,4 +324,4 @@ renderTabs();renderEditor();
 printLine("Xvn Studio ready. Pick an example (☰) or press ▶ Run. Ctrl+Enter runs.","sys");
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
-window.Studio={get state(){return state;},activeTab,openTab,run,formatCurrent,printLine,status,save,renderTabs,renderEditor,showPane,editor,insertText,highlight,LANGS,DATA};
+window.Studio={get state(){return state;},activeTab,openTab,run,formatCurrent,autoFormatNow,printLine,status,save,renderTabs,renderEditor,showPane,editor,insertText,highlight,LANGS,DATA};

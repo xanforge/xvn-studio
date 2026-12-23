@@ -2,7 +2,7 @@ import { createRequire } from "module";
 import assert from "assert";
 import fs from "fs";
 const require = createRequire(import.meta.url);
-const { formatCode, indentForNewLine, supported } = require("../format.js");
+const { formatCode, indentForNewLine, supported, autoFormat, mapCursor } = require("../format.js");
 const { runXvn } = require("../xvn.js");
 let passed = 0;
 function check(name, src, expected, lang = "xvn") {
@@ -70,6 +70,58 @@ assert.strictEqual(formatCode("x = 1\n", "python"), null);
 assert(supported("xvn") && supported("json") && !supported("python"));
 passed++; console.log("ok - auto-indent helper + supported langs");
 
+// The exact phone shape: else and its brace on their own lines.
+check("else on own line joins",
+  'print ("Blxkhearted Xvn");\nlet age = 16;\nif (age >= 18)\n{print("adult");}\nelse\n{print("minor");}',
+  'print("Blxkhearted Xvn");\nlet age = 16;\nif (age >= 18) {\n  print("adult");\n} else {\n  print("minor");\n}\n');
+
+/* ---------- auto-format while typing ---------- */
+{
+  // Messy code, cursor at end: formats, cursor lands after final brace.
+  const messy = 'if(age>=18){print("adult");}else{print("minor");}';
+  const r = autoFormat(messy, "xvn", messy.length, messy.length);
+  assert(r, "auto-format applies to messy code");
+  assert.strictEqual(r.code,
+    'if (age >= 18) {\n  print("adult");\n} else {\n  print("minor");\n}\n');
+  assert.strictEqual(r.code[r.cursor - 1], "}", "cursor stays after final brace");
+  passed++; console.log("ok - auto-format messy if/else, cursor kept");
+
+  // Cursor mid-code stays after the same token.
+  const mid = "print(age*2);";
+  const at = mid.indexOf("age") + 3;
+  const r2 = autoFormat(mid, "xvn", at, at);
+  assert.strictEqual(r2.code, "print(age * 2);\n");
+  assert.strictEqual(r2.code.slice(0, r2.cursor), "print(age", "cursor after age");
+  passed++; console.log("ok - auto-format cursor mapping mid-code");
+
+  // Already formatted: no-op.
+  assert.strictEqual(autoFormat(r.code, "xvn", r.code.length - 1, r.code.length - 1), null);
+  // Inside a string (space is content): never reformat.
+  const str = 'print("Blxkhearted Xvn");';
+  assert.strictEqual(autoFormat(str, "xvn", str.indexOf("Xvn"), str.indexOf("Xvn")), null);
+  // Unterminated string being typed.
+  const open = 'print("Blxk';
+  assert.strictEqual(autoFormat(open, "xvn", open.length, open.length), null);
+  // Right after a space: typist is mid-spacing.
+  assert.strictEqual(autoFormat("let ", "xvn", 4, 4), null);
+  // Fresh indented line after Enter into a block.
+  const fresh = "if(age>=18){\n  ";
+  assert.strictEqual(autoFormat(fresh, "xvn", fresh.length, fresh.length), null);
+  // Inside a comment.
+  const com = "print(1); // note ; {";
+  assert.strictEqual(autoFormat(com, "xvn", com.length, com.length), null);
+  // Selection active, unsupported language, empty code.
+  assert.strictEqual(autoFormat(mid, "xvn", 2, 6), null);
+  assert.strictEqual(autoFormat("x=1", "python", 3, 3), null);
+  assert.strictEqual(autoFormat("", "xvn", 0, 0), null);
+  passed++; console.log("ok - auto-format guards (string/comment/space/selection/lang)");
+
+  // mapCursor basics.
+  assert.strictEqual(mapCursor("let age=16;", "let age = 16;\n", 11), 13);
+  assert.strictEqual(mapCursor("abc", "a b c", 0), 0);
+  passed++; console.log("ok - mapCursor");
+}
+
 // Phone-visible button wiring.
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const app = fs.readFileSync(new URL("../app.js", import.meta.url), "utf8");
@@ -80,7 +132,14 @@ assert(html.indexOf('id="actionBar"') < html.indexOf('id="formatBtnBar"'), "Form
 assert(html.includes('src="format.js"'), "format.js loaded");
 assert(app.includes("formatCurrent") && app.includes("indentForNewLine"), "app wiring");
 assert(css.includes("repeat(5,1fr)"), "five phone action buttons");
-assert(sw.includes("format.js") && sw.includes("xvn-studio-v6"), "offline cache updated");
+assert(sw.includes("format.js") && sw.includes("xvn-studio-v7"), "offline cache updated");
 passed++; console.log("ok - phone-visible Format button wiring");
+
+// Auto-format wiring: typing pause + on Run, button stays optional.
+assert(app.includes("scheduleAutoFormat") && app.includes("autoFormatNow"), "typing auto-format wired");
+assert(app.includes("formatBeforeRun()"), "format on Run wired");
+assert(app.includes("history(Undo|Redo)"), "no re-format after undo");
+assert(app.includes("compositionstart"), "no format during IME composition");
+passed++; console.log("ok - auto-format wiring (typing + Run, undo-safe)");
 
 console.log(`\n${passed} format tests passed`);

@@ -1,4 +1,4 @@
-const CACHE="xvn-studio-v6";
+const CACHE="xvn-studio-v7";
 const ASSETS=["./","index.html","style.css","responsive.js","format.js","app.js","features.js","features2.js","plus.js","features3.js","pro.html","data.js","xvn.js","manifest.webmanifest","icon.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));

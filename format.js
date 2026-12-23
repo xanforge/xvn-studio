@@ -274,9 +274,13 @@
         i++;
 
         if (kind === "block") {
-          // Keep `} else {`, `} elif (...) {`, and `} catch (...) {` together.
+          // Keep `} else {`, `} elif (...) {`, and `} catch (...) {` together,
+          // even when typed on separate lines:
+          //   }          } else {
+          //   else  ->
+          //   {
           let j = i;
-          while (j < source.length && /[ \t]/.test(source[j])) j++;
+          while (j < source.length && /\s/.test(source[j])) j++;
           const nextWord = source.slice(j).match(/^(else|elif|catch|finally)\b/);
           if (nextWord) {
             append(" " + nextWord[1]);
@@ -341,5 +345,74 @@
     return base;
   }
 
-  return { formatCode, formatBraceCode, indentForNewLine, supported: lang => BRACE_LANGS.has(String(lang || "").toLowerCase()) || lang === "json" };
+  /* ---------- auto-format while typing ----------
+     Formatting on every keystroke would fight the typist, so the editor
+     calls autoFormat() after a short pause and applies the result only
+     when it is provably safe:
+       - supported language, collapsed selection, non-empty code
+       - cursor not inside a string or comment (spaces there are content,
+         and cursor mapping by non-whitespace would land in the wrong spot)
+       - cursor not right after a space/tab or on a fresh indented line
+         (the typist is mid-spacing; trimming would eat the next word)
+       - formatted output has the exact same non-whitespace characters,
+         so auto-format can only move whitespace, never change code. */
+  function mapCursor(oldCode, newCode, cursor) {
+    const old = String(oldCode || ""), next = String(newCode || "");
+    const pos = Math.max(0, Math.min(cursor || 0, old.length));
+    let wanted = 0;
+    for (let i = 0; i < pos; i++) if (!/\s/.test(old[i])) wanted++;
+    if (!wanted) return 0;
+    let seen = 0;
+    for (let i = 0; i < next.length; i++) {
+      if (!/\s/.test(next[i]) && ++seen === wanted) return i + 1;
+    }
+    return next.length;
+  }
+
+  function cursorInStringOrComment(code, cursor, lang) {
+    const source = String(code || "");
+    const pos = Math.max(0, Math.min(cursor || 0, source.length));
+    let i = 0;
+    while (i < pos) {
+      const ch = source[i];
+      if (ch === '"' || ch === "'" || ch === "`") {
+        const end = readString(source, i);
+        if (pos > i && pos < end) return true;
+        // Unterminated string running to the cursor: still inside it.
+        if (end >= pos && source[end - 1] !== ch) return true;
+        i = Math.max(end, i + 1);
+        continue;
+      }
+      const comment = readComment(source, i, lang);
+      if (comment) {
+        if (pos > i && pos <= comment.end) return true;
+        i = Math.max(comment.end, i + 1);
+        continue;
+      }
+      i++;
+    }
+    return false;
+  }
+
+  const stripWhitespace = code => String(code || "").replace(/\s+/g, "");
+
+  function autoFormat(code, lang, cursor, selectionEnd) {
+    const language = String(lang || "xvn").toLowerCase();
+    const source = String(code || "");
+    if (!source.trim() || !cursor) return null;
+    if (selectionEnd != null && selectionEnd !== cursor) return null;
+    if (!BRACE_LANGS.has(language) && language !== "json") return null;
+    const before = source[cursor - 1];
+    if (before === " " || before === "\t") return null;
+    const lineStart = source.lastIndexOf("\n", cursor - 1) + 1;
+    if (!source.slice(lineStart, cursor).trim()) return null; // fresh indented line
+    if (cursorInStringOrComment(source, cursor, language)) return null;
+    let formatted;
+    try { formatted = formatCode(source, language); } catch (e) { return null; }
+    if (!formatted || formatted === source) return null;
+    if (stripWhitespace(formatted) !== stripWhitespace(source)) return null;
+    return { code: formatted, cursor: mapCursor(source, formatted, cursor) };
+  }
+
+  return { formatCode, formatBraceCode, indentForNewLine, mapCursor, cursorInStringOrComment, autoFormat, supported: lang => BRACE_LANGS.has(String(lang || "").toLowerCase()) || lang === "json" };
 });
