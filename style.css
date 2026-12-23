@@ -110,3 +110,96 @@ body[data-theme="light"] .plusField input,body[data-theme="light"] .plusField te
   #bottom{height:28vh}
   .tab{padding:11px 12px}
 }
+
+/* ---------- Responsive: screen-size detection (responsive.js) ----------
+   <html data-layout="phone-small|phone|tablet|desktop|wide"
+         data-orientation="portrait|landscape" [data-short] [data-keyboard]>
+   Media queries below mirror the same breakpoints so layout is correct
+   even before/without JS; the data attributes drive the finer states. */
+:root{--app-height:100dvh;--drawer-w:290px;--bottom-h:32dvh;--tap:40px}
+html,body{height:var(--app-height)}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+header{padding-top:calc(10px + env(safe-area-inset-top))}
+#bottom{height:var(--bottom-h);padding-bottom:env(safe-area-inset-bottom)}
+#drawer{width:var(--drawer-w)}
+#layoutBadge{color:#8a8a94;font-size:12px;border:1px solid #2c2c34;border-radius:20px;padding:3px 9px;white-space:nowrap}
+button,select{min-height:var(--tap)}
+@media(pointer:coarse){:root{--tap:44px}.tab{min-height:44px}}
+@media(pointer:fine){button:hover{border-color:#55555f}.run:hover{filter:brightness(1.07)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
+
+/* Phone (<=767px): overlay drawer, action bar is the controls, big taps */
+@media(max-width:767px){
+  :root{--bottom-h:28dvh;--tap:48px}
+  #drawer{position:absolute;z-index:20;height:100%;width:min(330px,92vw);max-width:92vw;transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 24px rgba(0,0,0,.6)}
+  #drawer.open{transform:none}
+  #actionBar{display:grid;grid-template-columns:repeat(4,1fr)}
+  header .run{display:none}
+  header{gap:6px;padding-left:8px;padding-right:8px}
+  .brand{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #themeSel,#netBadge{display:none!important}
+  #langPicker{max-width:104px}
+  #highlight,#editor{padding:12px 10px}
+  #gutter{padding:12px 6px 12px 8px;min-width:36px}
+  #status{display:none}
+  #plusModal{padding:2dvh 6px}#plusBox{max-height:96dvh;width:98vw}
+  #findBar{left:8px;right:8px;top:auto;bottom:calc(var(--bottom-h) + 8px)}
+}
+/* Small phone (<=420px): shrink chrome so nothing overflows */
+@media(max-width:420px){
+  #menuBtn{padding:8px 7px;font-size:13px}
+  .brand{font-size:13px}.logo{width:24px;height:24px}
+  #langPicker{max-width:88px;font-size:13px;padding:8px 4px}
+  #actionBar{gap:6px;padding:6px}
+  #actionBar button{font-size:13.5px;padding:8px 2px;min-height:48px}
+  .tab{padding:10px 9px;font-size:13px}
+  #layoutBadge{display:none}
+  .btab,#clearBtn{padding:7px 9px;font-size:13.5px}
+}
+/* Tablet (768-1100px): permanent narrower sidebar, roomier editor */
+@media(min-width:768px) and (max-width:1100px){
+  :root{--drawer-w:248px;--bottom-h:27dvh;--tap:44px}
+  #drawer{position:static;transform:none;box-shadow:none}
+  #drawerClose{display:none}
+  #highlight,#editor{padding:14px}
+  #plusBox{width:min(620px,94vw)}
+}
+/* Tablet landscape / desktop: header Run returns, action bar retires */
+@media(min-width:900px){
+  #actionBar{display:none}
+  header .run{display:block}
+}
+/* Desktop (>=1101px) */
+@media(min-width:1101px){
+  :root{--drawer-w:300px;--bottom-h:30dvh;--tap:38px}
+  #drawer{position:static;transform:none;box-shadow:none}
+  #drawerClose{display:none}
+  #highlight,#editor{padding:16px 18px}
+  #gutter{padding:16px 10px 16px 14px}
+  header{padding-left:16px;padding-right:16px}
+  #console{padding:12px 18px}
+}
+/* Wide desktop (>=1600px): use the space */
+@media(min-width:1600px){
+  :root{--drawer-w:340px;--bottom-h:32dvh}
+  #plusBox{width:min(760px,94vw)}
+  #paletteBox{width:min(680px,92vw)}
+  .brand{font-size:17px}
+}
+/* Short landscape (rotated phone / split screen): protect editor height.
+   Drawer goes back to overlay so code keeps the full width. */
+html[data-short] header{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}
+html[data-short] #actionBar{padding:4px 6px}
+html[data-short] #actionBar button{min-height:40px}
+html[data-short]{--bottom-h:24dvh}
+html[data-short][data-family="tablet"] #drawer{position:absolute;z-index:20;height:100%;width:min(330px,70vw);transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 24px rgba(0,0,0,.6)}
+html[data-short][data-family="tablet"] #drawer.open{transform:none}
+html[data-short][data-family="tablet"] #drawerClose{display:block}
+html[data-short] .tab{padding-top:6px;padding-bottom:6px}
+/* On-screen keyboard open: console yields space to the editor */
+html[data-keyboard]{--bottom-h:16dvh}
+html[data-keyboard] #actionBar{display:none}
+/* gutter numbers stack vertically at every size */
+#gutter{white-space:pre-line;line-height:1.55}
+/* below 900px the action bar owns Run — no duplicate in the header */
+@media(max-width:899px){header .run{display:none}#themeSel,#netBadge{display:none!important}}
