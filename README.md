@@ -20,6 +20,7 @@ Code editor in the browser, by Blxkhearted Xvn. Acode-inspired, phone-friendly, 
 
 - File tabs (rename double-tap, close, new), autosave to localStorage, download/open/copy files
 - Syntax highlighting, line numbers, dark themes (Gold, Midnight, Forest, Light)
+- **✦ Format** button in the always-visible phone action bar (also header/menu, `Shift+Alt+F`): auto-indents Xvn / JS-style code and pretty-prints JSON, offline; Enter auto-indents and a typed `}` dedents
 - Examples library per language; Xvn lessons panel (Lesson 0 → owner path)
 - Command palette `Ctrl+Shift+P`, file search `Ctrl+P`
 - Autocomplete + snippets (`Ctrl+Space`, as-you-type), Emmet-lite for HTML (`div.box>ul>li*3` + Tab)
@@ -84,7 +85,7 @@ npm test          # Xvn interpreter + Studio+ logic tests (Node)
 npx serve .       # local dev
 ```
 
-No build step. Plain HTML/CSS/JS: `index.html`, `style.css`, `responsive.js` (screen-size detection), `app.js`, `features.js`, `features2.js`, `plus.js` (Studio+ logic), `features3.js` (Studio+ UI), `data.js`, `xvn.js` (interpreter), `pro.html`.
+No build step. Plain HTML/CSS/JS: `index.html`, `style.css`, `responsive.js` (screen-size detection), `format.js` (formatter), `app.js`, `features.js`, `features2.js`, `plus.js` (Studio+ logic), `features3.js` (Studio+ UI), `data.js`, `xvn.js` (interpreter), `pro.html`.
 
 ## License
 

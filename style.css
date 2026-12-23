@@ -98,6 +98,8 @@ body[data-theme="light"] .plusField input,body[data-theme="light"] .plusField te
 #actionBar{display:flex;gap:8px;padding:8px;background:#121216;border-bottom:1px solid #2a2a30}
 #actionBar button{flex:1;min-height:48px;font-weight:800;font-size:15px}
 #ghImportBtnBar{border-color:#f5c518;color:#f5c518}
+#formatBtnBar{border-color:#7aa2f7;color:#7aa2f7}
+#formatBtn{font-weight:700}
 #menuBtn{min-height:44px;font-weight:700}
 .side,.ex,.lesson{min-height:44px}
 @media(max-width:760px){
@@ -105,7 +107,7 @@ body[data-theme="light"] .plusField input,body[data-theme="light"] .plusField te
   .brand{font-size:14px;white-space:nowrap}
   #themeSel,#netBadge{display:none!important}
   #langPicker{max-width:104px;min-height:44px}
-  header .run{display:none} /* action-bar Run is the phone Run */
+  header .run,header #formatBtn{display:none} /* action-bar Run/Format are the phone controls */
   #drawer{width:min(330px,92vw);max-width:92vw}
   #bottom{height:28vh}
   .tab{padding:11px 12px}
@@ -133,8 +135,8 @@ button,select{min-height:var(--tap)}
   :root{--bottom-h:28dvh;--tap:48px}
   #drawer{position:absolute;z-index:20;height:100%;width:min(330px,92vw);max-width:92vw;transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 24px rgba(0,0,0,.6)}
   #drawer.open{transform:none}
-  #actionBar{display:grid;grid-template-columns:repeat(4,1fr)}
-  header .run{display:none}
+  #actionBar{display:grid;grid-template-columns:repeat(5,1fr)}
+  header .run,header #formatBtn{display:none}
   header{gap:6px;padding-left:8px;padding-right:8px}
   .brand{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #themeSel,#netBadge{display:none!important}
@@ -151,7 +153,7 @@ button,select{min-height:var(--tap)}
   .brand{font-size:13px}.logo{width:24px;height:24px}
   #langPicker{max-width:88px;font-size:13px;padding:8px 4px}
   #actionBar{gap:6px;padding:6px}
-  #actionBar button{font-size:13.5px;padding:8px 2px;min-height:48px}
+  #actionBar button{font-size:12.5px;padding:8px 1px;min-height:48px;white-space:nowrap}
   .tab{padding:10px 9px;font-size:13px}
   #layoutBadge{display:none}
   .btab,#clearBtn{padding:7px 9px;font-size:13.5px}

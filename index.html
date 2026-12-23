@@ -15,10 +15,12 @@
   <button id="menuBtn" aria-label="Open menu">☰ Menu</button>
   <div class="brand"><span class="logo">X</span> Xvn Studio</div>
   <select id="langPicker" aria-label="Language"></select>
+  <button id="formatBtn" title="Format code (Shift+Alt+F)">✦ Format</button>
   <button id="runBtn" class="run">▶ Run</button>
 </header>
 <nav id="actionBar" aria-label="Main actions">
   <button id="runBtnBar" class="run">▶ Run</button>
+  <button id="formatBtnBar" title="Format code">✦ Format</button>
   <button id="ghImportBtnBar">⬇ GitHub</button>
   <button id="menuBtnBar">☰ Menu</button>
   <button id="newTabBar">＋ New</button>
@@ -38,6 +40,7 @@
     <h3>Lessons — Xvn from basics</h3><div id="lessons"></div>
     <div id="lessonBody"></div>
     <h3>File</h3>
+    <button class="side" id="formatBtnSide">✦ Format code</button>
     <button class="side" id="downloadBtn">⬇ Download file</button>
     <button class="side" id="openBtn">⬆ Open file</button>
     <input type="file" id="fileInput" hidden>
@@ -65,6 +68,7 @@
   <iframe id="preview" title="Preview" sandbox="allow-scripts allow-modals"></iframe>
 </section>
 <script src="responsive.js"></script>
+<script src="format.js"></script>
 <script src="xvn.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>

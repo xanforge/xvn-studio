@@ -70,13 +70,64 @@ editor.addEventListener("input",()=>{activeTab().code=editor.value;save();render
 editor.addEventListener("scroll",syncScroll);
 editor.addEventListener("keydown",e=>{
   if(e.key==="Tab"){e.preventDefault();insertText("  ");}
+  if(e.key==="Enter"&&!e.ctrlKey&&!e.metaKey){
+    // Auto-indent: keep the current indent, add one level after `{`
+    // (or `:` in Python). If the cursor sits before a closing brace,
+    // open the block up with the cursor on its own indented line.
+    e.preventDefault();
+    const before=editor.value.slice(0,editor.selectionStart);
+    const after=editor.value.slice(editor.selectionEnd);
+    const indent=window.StudioFormat?window.StudioFormat.indentForNewLine(before,activeTab().lang):"";
+    if(/^\s*\}/.test(after)&&/\{\s*$/.test(before)){
+      const base=indent.slice(0,Math.max(0,indent.length-2));
+      insertText("\n"+indent+"\n"+base);
+      editor.selectionStart=editor.selectionEnd=before.length+1+indent.length;
+    }else insertText("\n"+indent);
+  }
+  if(e.key==="}"){
+    // Dedent a closing brace typed at the start of an indented line.
+    const before=editor.value.slice(0,editor.selectionStart);
+    const lineStart=before.lastIndexOf("\n")+1;
+    const lineBefore=before.slice(lineStart);
+    if(/^ {2,}$/.test(lineBefore)){
+      e.preventDefault();
+      editor.value=editor.value.slice(0,lineStart)+lineBefore.slice(2)+"}"+editor.value.slice(editor.selectionEnd);
+      editor.selectionStart=editor.selectionEnd=lineStart+lineBefore.length-1;
+      editor.dispatchEvent(new Event("input"));
+    }
+  }
   if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();run();}
   if((e.ctrlKey||e.metaKey)&&e.key==="s"){e.preventDefault();save();status("Saved ✓");}
+  if(e.shiftKey&&e.altKey&&e.key.toLowerCase()==="f"){e.preventDefault();formatCurrent();}
 });
 function insertText(s){const a=editor.selectionStart,b=editor.selectionEnd;
   editor.value=editor.value.slice(0,a)+s+editor.value.slice(b);
   editor.selectionStart=editor.selectionEnd=a+s.length;
   editor.dispatchEvent(new Event("input"));}
+
+/* ---------- format (✦ Format button) ---------- */
+function formatCurrent(){
+  const tab=activeTab();
+  if(!window.StudioFormat){status("Formatter unavailable");return;}
+  let formatted;
+  try{formatted=window.StudioFormat.formatCode(tab.code,tab.lang);}
+  catch(err){status("Format failed: "+(err&&err.message?err.message:err));printLine("Format failed: "+(err&&err.message?err.message:err),"err");return;}
+  if(formatted===null){
+    status("Format supports Xvn / JS-style / JSON");
+    printLine(`Format: ${LANGS[tab.lang].label} is not auto-formatted here — Xvn, JavaScript/TypeScript, C-family and JSON are.`,"sys");
+    return;
+  }
+  if(formatted===tab.code){status("Already formatted ✓");return;}
+  const cursor=editor.selectionStart;
+  const ratio=tab.code.length?cursor/tab.code.length:0;
+  tab.code=formatted;save();renderEditor();
+  editor.focus();
+  editor.selectionStart=editor.selectionEnd=Math.min(formatted.length,Math.round(formatted.length*ratio));
+  status("Formatted ✓");
+}
+for(const id of ["formatBtn","formatBtnBar","formatBtnSide"]){
+  const btn=$(id);if(btn)btn.onclick=formatCurrent;
+}
 
 /* ---------- tabs ---------- */
 function renderTabs(){
@@ -213,4 +264,4 @@ renderTabs();renderEditor();
 printLine("Xvn Studio ready. Pick an example (☰) or press ▶ Run. Ctrl+Enter runs.","sys");
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
-window.Studio={get state(){return state;},activeTab,openTab,run,printLine,status,save,renderTabs,renderEditor,showPane,editor,insertText,highlight,LANGS,DATA};
+window.Studio={get state(){return state;},activeTab,openTab,run,formatCurrent,printLine,status,save,renderTabs,renderEditor,showPane,editor,insertText,highlight,LANGS,DATA};
