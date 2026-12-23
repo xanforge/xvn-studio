@@ -12,17 +12,28 @@
 </head>
 <body>
 <header>
-  <button id="menuBtn" aria-label="Examples and lessons">☰</button>
+  <button id="menuBtn" aria-label="Open menu">☰ Menu</button>
   <div class="brand"><span class="logo">X</span> Xvn Studio</div>
   <select id="langPicker" aria-label="Language"></select>
   <button id="runBtn" class="run">▶ Run</button>
 </header>
+<nav id="actionBar" aria-label="Main actions">
+  <button id="runBtnBar" class="run">▶ Run</button>
+  <button id="ghImportBtnBar">⬇ GitHub</button>
+  <button id="menuBtnBar">☰ Menu</button>
+  <button id="newTabBar">＋ New</button>
+</nav>
 <div id="tabsBar">
   <div id="tabs"></div>
   <button id="newTab" title="New file">+</button>
 </div>
 <main>
   <aside id="drawer">
+    <button class="side" id="drawerClose">✕ Close menu</button>
+    <h3>GitHub</h3>
+    <button class="side" id="ghImportBtnTop">⬇ Import from GitHub</button>
+    <button class="side" id="ghGistBtnTop">⬆ Export to GitHub Gist (token)</button>
+    <p class="note">Public files import with no login — paste <code>owner/repo/path</code> or a full GitHub file link. Linking GitHub in Acode does not link it here.</p>
     <h3>Examples</h3><div id="examples"></div>
     <h3>Lessons — Xvn from basics</h3><div id="lessons"></div>
     <div id="lessonBody"></div>

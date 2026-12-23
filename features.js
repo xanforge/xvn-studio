@@ -227,22 +227,37 @@ function renderPlugins(){
 renderPlugins();
 
 /* ---------- GitHub import / export ---------- */
-$("ghImportBtn").onclick=async()=>{
-  const spec=prompt("GitHub file: owner/repo/path  (e.g. xanforge/xvn-lang/examples/hello.xvn)");
+function parseGitHubSpec(input){
+  let spec=String(input||"").trim();
+  spec=spec.replace(/^https?:\/\/(www\.)?github\.com\//i,"")
+           .replace(/^https?:\/\/raw\.githubusercontent\.com\//i,"");
+  const parts=spec.split("/").filter(Boolean).map(p=>decodeURIComponent(p));
+  if(parts.length>=5&&parts[2]==="blob")parts.splice(2,2); /* owner/repo/blob/<branch>/path */
+  else if(parts.length>=4&&parts[2]==="raw")parts.splice(2,2);
+  return parts;
+}
+async function ghImport(){
+  const spec=prompt("GitHub file: owner/repo/path or paste a GitHub file link",
+    "xanforge/xvn-lang/examples/hello.xvn");
   if(!spec)return;
-  const parts=spec.split("/");if(parts.length<3){alert("Use owner/repo/path");return;}
+  const parts=parseGitHubSpec(spec);
+  if(parts.length<3){alert("Use owner/repo/path, e.g. xanforge/xvn-lang/examples/hello.xvn");return;}
   const[owner,repo,...path]=parts;
   try{
-    const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path.join("/")}`,
+    const encoded=path.map(encodeURIComponent).join("/");
+    const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encoded}`,
       {headers:{Accept:"application/vnd.github.raw+json"}});
-    if(!r.ok)throw new Error("GitHub "+r.status);
+    if(!r.ok)throw new Error("GitHub "+r.status+(r.status===404?" — check owner/repo/path (private repos need a token route)":""));
     const code=await r.text();const name=path[path.length-1];
     const ext=(name.split(".").pop()||"").toLowerCase();
     const lang=Object.keys(S.LANGS).find(k=>S.LANGS[k].ext===ext)||"xvn";
-    S.openTab(name,lang,code);S.status("Imported "+spec+" ✓");
+    S.openTab(name,lang,code);S.status("Imported "+owner+"/"+repo+"/"+path.join("/")+" ✓");
+    $("drawer").classList.remove("open");
   }catch(e){alert("Import failed: "+e.message);}
-};
-$("ghGistBtn").onclick=async()=>{
+}
+$("ghImportBtn").onclick=ghImport;
+const ghTop=$("ghImportBtnTop");if(ghTop)ghTop.onclick=ghImport;
+async function ghGist(){
   const token=prompt("GitHub token with gist scope (used once, not stored):");
   if(!token)return;const tab=S.activeTab();
   try{
@@ -252,7 +267,16 @@ $("ghGistBtn").onclick=async()=>{
     if(!r.ok)throw new Error("GitHub "+r.status);
     const j=await r.json();S.printLine("Gist created: "+j.html_url,"sys");S.showPane("console");
   }catch(e){alert("Export failed: "+e.message);}
-};
+}
+$("ghGistBtn").onclick=ghGist;
+const ghGistTop=$("ghGistBtnTop");if(ghGistTop)ghGistTop.onclick=ghGist;
+/* visible phone action bar (no hidden menus for core actions) */
+const bind=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
+bind("runBtnBar",()=>S.run());
+bind("ghImportBtnBar",ghImport);
+bind("menuBtnBar",()=>$("drawer").classList.toggle("open"));
+bind("newTabBar",()=>$("newTab").click());
+bind("drawerClose",()=>$("drawer").classList.remove("open"));
 
 /* ---------- AI panel (BYO key, OpenAI-compatible) ---------- */
 async function aiAsk(mode){

@@ -26,7 +26,7 @@ Code editor in the browser, by Blxkhearted Xvn. Acode-inspired, phone-friendly, 
 - Terminal panel: JS shell (`ls`, `cat`, `echo`, `run`, `node -e`, `xvn <code>`, `help`)
 - Console + live preview panes
 - Plugin system: built-in plugins (word count, sort lines, uppercase), `window.XvnPlugins.register({id,label,cmd:{label,fn}})`
-- GitHub import (`owner/repo/path` via API), export to Gist (your token, used once, not stored)
+- GitHub import: tap **⬇ GitHub** in the always-visible action bar (or ☰ Menu → GitHub at the top), paste `owner/repo/path` or a full GitHub file link, then **▶ Run**. Public files need no login; export to Gist uses your token once, not stored
 - AI coding panel: bring your own OpenAI-compatible API key (stored only on your device), explain/fix code
 - PWA: installable, offline shell after first load (Pyodide still needs internet first run)
 

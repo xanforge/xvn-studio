@@ -93,3 +93,20 @@ body[data-theme="light"] #bottom{background:#f0f0ee}body[data-theme="light"] but
 body[data-theme="light"] #plusBox{background:#fff;color:#1a1a1a}
 body[data-theme="light"] .plusCard{background:#f4f4f2}
 body[data-theme="light"] .plusField input,body[data-theme="light"] .plusField textarea,body[data-theme="light"] .plusField select{background:#fff;color:#222}
+
+/* Phone-first: core actions always visible, big tap targets */
+#actionBar{display:flex;gap:8px;padding:8px;background:#121216;border-bottom:1px solid #2a2a30}
+#actionBar button{flex:1;min-height:48px;font-weight:800;font-size:15px}
+#ghImportBtnBar{border-color:#f5c518;color:#f5c518}
+#menuBtn{min-height:44px;font-weight:700}
+.side,.ex,.lesson{min-height:44px}
+@media(max-width:760px){
+  header{gap:6px;padding:8px}
+  .brand{font-size:14px;white-space:nowrap}
+  #themeSel,#netBadge{display:none!important}
+  #langPicker{max-width:104px;min-height:44px}
+  header .run{display:none} /* action-bar Run is the phone Run */
+  #drawer{width:min(330px,92vw);max-width:92vw}
+  #bottom{height:28vh}
+  .tab{padding:11px 12px}
+}
