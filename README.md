@@ -90,3 +90,6 @@ No build step. Plain HTML/CSS/JS: `index.html`, `style.css`, `responsive.js` (sc
 ## License
 
 MIT © Blxkhearted Xvn
+
+---
+By **Blxkhearted Xvn / XanForge**. Official hub: <https://alien-season.vercel.app/links> · Demos & evidence: <https://alien-season.vercel.app/proof> · Portfolio: <https://xanforge.github.io/portfolio.html> · Music: <https://alien-season.vercel.app/catalogue>
